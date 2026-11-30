@@ -60,7 +60,7 @@ export function AdminAchievementManager() {
     }
     const fallback = currentCategories.find((category) => category.id === 'blockchain')?.id ?? currentCategories[0]?.id
     setCategories(currentCategories.filter((category) => category.id !== id))
-    setAchievements(currentAchievements.map((item) => item.category === id ? { ...item, category: fallback } : item))
+    setAchievements(currentAchievements.map((item) => (item.category ?? 'blockchain') === id ? { ...item, category: fallback ?? 'blockchain' } : item))
     setError('')
     setNotice('')
   }
@@ -77,7 +77,10 @@ export function AdminAchievementManager() {
       const categoryList = currentCategories.map((category) => ({ ...category, label: category.label.trim() })).filter((category) => category.label)
       if (!categoryList.some((category) => category.id === 'blockchain')) throw new Error('La catégorie Blockchain est requise pour garder les anciennes réalisations compatibles.')
       const validIds = new Set(categoryList.map((category) => category.id))
-      const updatedAchievements = currentAchievements.map((item) => ({ ...item, category: validIds.has(item.category) ? item.category : 'blockchain' }))
+      const updatedAchievements = currentAchievements.map((item) => {
+        const category = item.category ?? 'blockchain'
+        return { ...item, category: validIds.has(category) ? category : 'blockchain' }
+      })
       await updateSettings({ ...settings, achievement_categories: categoryList, achievements: updatedAchievements })
       await reload()
       setCategories(null)
@@ -113,7 +116,7 @@ export function AdminAchievementManager() {
       <h2 id="projects-title">Classement des réalisations</h2>
       {currentAchievements.map((item, index) => <div className="manager__row manager__project" key={`${item.title}-${index}`}>
         <div><strong>{item.title || 'Réalisation sans titre'}</strong><small>{item.year}</small></div>
-        <select aria-label={`Catégorie de ${item.title || `la réalisation ${index + 1}`}`} value={currentCategories.some((category) => category.id === item.category) ? item.category : 'blockchain'} onChange={(event) => setAchievementCategory(index, event.target.value)}>
+        <select aria-label={`Catégorie de ${item.title || `la réalisation ${index + 1}`}`} value={currentCategories.some((category) => category.id === (item.category ?? 'blockchain')) ? (item.category ?? 'blockchain') : 'blockchain'} onChange={(event) => setAchievementCategory(index, event.target.value)}>
           {currentCategories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
         </select>
       </div>)}

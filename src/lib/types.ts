@@ -43,7 +43,8 @@ export interface Achievement {
   description: string
   link_label: string
   link_url: string
-  category: string
+  /** Optional for compatibility with local drafts and older Supabase rows. */
+  category?: string
 }
 
 export interface AchievementCategory {
