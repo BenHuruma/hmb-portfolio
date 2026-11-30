@@ -37,27 +37,28 @@ Le formulaire public appelle la fonction Supabase `contact-message`. Sa configur
 
 ## État des améliorations
 
-Le travail en cours est isolé sur la branche [`Portfolio_améliorations`](https://github.com/BenHuruma/hmb-portfolio/tree/Portfolio_am%C3%A9liorations). La branche `main` et la base Supabase de production n’ont pas été modifiées par ce travail.
+Le travail en cours est isolé sur la branche [`Portfolio_améliorations`](https://github.com/BenHuruma/hmb-portfolio/tree/Portfolio_am%C3%A9liorations). `main` et la base Supabase de production ne sont pas modifiées par ces commits. Le site GitHub Pages actuel reste publié depuis `main`.
 
-### Réalisé sur la branche
+### Terminé
 
-- Limitation du sélecteur aux deux langues maintenues : français (langue par défaut) et anglais.
-- Ajout de règles CSS pour masquer l’interface Google Translate sans masquer le contenu traduit, et masquer l’avertissement CAPTCHA redondant.
-- Préparation d’une migration pour ramener les langues par défaut existantes à `fr` lorsque nécessaire et limiter la valeur enregistrable à `fr`/`en`.
+- Sélecteur restreint au français (par défaut) et à l’anglais.
+- Styles ajoutés pour masquer les bandeaux Google Translate et le message CAPTCHA redondant tout en maintenant le widget de traduction.
+- Modèle de catégories de réalisations, filtres publics et migration rétrocompatible préparés.
+- README nettoyé des procédures détaillées d’exploitation des fournisseurs de messagerie.
 
-### À faire
+### En cours
 
-- Améliorer et compléter l’interface du CMS.
-- Permettre de gérer les sections et pages configurables.
-- Organiser les réalisations par catégories (par exemple : Blockchain, Solutions numériques, Environnement).
-- Ajouter les migrations Supabase compatibles, préserver les contenus existants et documenter leur ordre d’application.
-- Vérifier le build, le formulaire, la traduction et le CMS avant fusion.
+- Administration de catégories, sections et pages.
+- Vérification générale du build et des chemins de données.
 
-### Migrations Supabase
+### Migrations en attente (ne pas encore appliquer)
 
-Les fichiers SQL du dossier `supabase/migrations/` sont des changements en attente tant qu’ils ne sont pas exécutés sur un projet Supabase. Ils ne s’appliquent pas automatiquement lors d’un push GitHub. **Ne pas appliquer les migrations de cette branche pendant le développement.** À la fin du travail, ce README indiquera précisément les migrations à exécuter, dans l’ordre, et fournira pour chacune la procédure dans le tableau de bord Supabase. Une migration exécutée sur le projet de production affecte aussi le site déployé depuis `main`, puisqu’il utilise cette même base.
+Les migrations ne sont pas exécutées automatiquement par GitHub et restent sans effet sur la base tant qu’elles ne sont pas lancées dans Supabase. À la fin des travaux, appliquer les fichiers ci-dessous **dans cet ordre** depuis Supabase → SQL Editor → New query, en sélectionnant soigneusement le projet de production, puis en copiant le contenu entier du fichier et en cliquant Run :
 
-Avant une migration de production, conserver une sauvegarde et vérifier que le projet Supabase sélectionné est bien le projet attendu. Les changements de schéma seront préparés pour préserver et convertir les données existantes, sans suppression intentionnelle de contenu.
+1. `supabase/migrations/20261130120000_restrict_default_languages_to_fr_en.sql` — limite la langue par défaut à `fr` ou `en` et remet les valeurs existantes non prises en charge à `fr`.
+2. `supabase/migrations/20261130130000_add_achievement_categories.sql` — ajoute les catégories, classe les réalisations actuelles en Blockchain et conserve leurs autres champs.
+
+Les changements de production affecteront également la version publiée depuis `main`, car elle utilise la même base. Les migrations ci-dessus ne suppriment aucun contenu. Faire une sauvegarde Supabase avant exécution. Ne pas appliquer ces migrations avant la fin des travaux et la vérification finale.
 
 ## Licence
 
