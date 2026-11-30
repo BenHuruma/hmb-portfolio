@@ -19,6 +19,7 @@ export interface SiteSettings {
   education_items: EducationItem[]
   achievements: Achievement[]
   achievement_categories: AchievementCategory[]
+  custom_pages: PortfolioPage[]
   contact_email: string
   contact_phone: string
   contact_location: string
@@ -30,24 +31,8 @@ export interface SiteSettings {
   whatsapp_url: string
 }
 
-export interface EducationItem {
-  period: string
-  title: string
-  place: string
-  description: string
-}
-
-export interface Achievement {
-  year: string
-  title: string
-  description: string
-  link_label: string
-  link_url: string
-  /** Optional for compatibility with local drafts and older Supabase rows. */
-  category?: string
-}
-
-export interface AchievementCategory {
-  id: string
-  label: string
-}
+export interface EducationItem { period: string; title: string; place: string; description: string }
+export interface Achievement { year: string; title: string; description: string; link_label: string; link_url: string; category?: string }
+export interface AchievementCategory { id: string; label: string }
+export interface PortfolioPageSection { id: string; title: string; content: string; visible: boolean }
+export interface PortfolioPage { id: string; slug: string; title: string; visible: boolean; sections: PortfolioPageSection[] }
