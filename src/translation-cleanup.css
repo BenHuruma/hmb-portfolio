@@ -12,7 +12,7 @@ body > .skiptranslate {
   visibility: hidden !important;
 }
 
-/* Keep the widget available to the language selector but outside the visible page. */
+/* Keep the widget mounted so the language selector can still trigger English translation. */
 #google_translate_element {
   position: fixed !important;
   left: -10000px !important;
