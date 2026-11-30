@@ -25,102 +25,90 @@ declare global {
 
 const SCRIPT_ID = 'google-website-translator-script'
 const LANGUAGE_STORAGE_KEY = 'hmb-portfolio-language'
+let widgetPromise: Promise<HTMLSelectElement> | null = null
 
 function readSavedLanguage(defaultLanguage: Language): Language {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY)
-    if (SUPPORTED_LANGUAGES.some((item) => item.code === saved)) return saved as Language
+    if (saved === 'fr' || saved === 'en') return saved
   } catch {
     // Use the configured default when browser storage is disabled.
   }
-  const cookieLanguage = document.cookie
-    .split('; ')
-    .find((cookie) => cookie.startsWith('googtrans='))
-    ?.split('/')
-    .pop()
-  if (SUPPORTED_LANGUAGES.some((item) => item.code === cookieLanguage)) return cookieLanguage as Language
-  return defaultLanguage
-}
-
-function saveLanguage(language: Language): void {
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
-  } catch {
-    // Translation can still be applied for this visit.
-  }
-  const cookieValue = language === 'fr' ? '' : `/fr/${language}`
-  document.cookie = `googtrans=${cookieValue};path=/;max-age=${60 * 60 * 24 * 365};SameSite=Lax`
+  return defaultLanguage === 'en' ? 'en' : 'fr'
 }
 
 function getTranslateSelect(): HTMLSelectElement | null {
   return document.querySelector<HTMLSelectElement>('#google_translate_element select.goog-te-combo')
 }
 
-function initializeGoogleWidget(onReady: () => void, onError: () => void): void {
-  let finished = false
-  let attempts = 0
-  const complete = (callback: () => void) => {
-    if (finished) return
-    finished = true
-    callback()
-  }
+function loadGoogleTranslator(): Promise<HTMLSelectElement> {
+  if (widgetPromise) return widgetPromise
 
-  const waitForWidget = () => {
-    if (getTranslateSelect()) {
-      complete(onReady)
-      return
+  widgetPromise = new Promise((resolve, reject) => {
+    let completed = false
+    const finish = (select: HTMLSelectElement | null) => {
+      if (completed) return
+      completed = true
+      window.clearInterval(poll)
+      if (select) resolve(select)
+      else reject(new Error('Google Translate could not be initialized.'))
     }
-    attempts += 1
-    if (attempts >= 40) {
-      complete(onError)
-      return
-    }
-    window.setTimeout(waitForWidget, 250)
-  }
+    const poll = window.setInterval(() => {
+      const select = getTranslateSelect()
+      if (select) finish(select)
+    }, 100)
+    const timeout = window.setTimeout(() => finish(null), 10_000)
 
-  try {
-    const TranslateElement = window.google?.translate?.TranslateElement
-    if (!TranslateElement) {
-      complete(onError)
-      return
+    const initialize = () => {
+      const TranslateElement = window.google?.translate?.TranslateElement
+      if (!TranslateElement) return
+      try {
+        if (!getTranslateSelect()) {
+          new TranslateElement({ pageLanguage: 'fr', includedLanguages: 'en', autoDisplay: false }, 'google_translate_element')
+        }
+      } catch {
+        finish(null)
+      }
     }
-    if (!getTranslateSelect()) {
-      new TranslateElement({
-        pageLanguage: 'fr',
-        includedLanguages: 'ar,bn,zh-CN,en,fr,hi,pt,ru,es,sw',
-        autoDisplay: false,
-      }, 'google_translate_element')
+
+    window.googleTranslateElementInit = initialize
+    if (window.google?.translate?.TranslateElement) {
+      initialize()
+    } else if (!document.getElementById(SCRIPT_ID)) {
+      const script = document.createElement('script')
+      script.id = SCRIPT_ID
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+      script.async = true
+      script.onerror = () => finish(null)
+      document.head.appendChild(script)
     }
-    waitForWidget()
-  } catch {
-    complete(onError)
-  }
+
+    // Clear the timeout after the poll is stopped by either successful initialization or timeout.
+    const cleanupTimeout = window.setInterval(() => {
+      if (completed) {
+        window.clearTimeout(timeout)
+        window.clearInterval(cleanupTimeout)
+      }
+    }, 100)
+  }).catch((error) => {
+    widgetPromise = null
+    throw error
+  })
+
+  return widgetPromise
 }
 
-function loadGoogleTranslator(onReady: () => void, onError: () => void): void {
-  const existingScript = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null
-  if (existingScript) {
-    if (window.google?.translate?.TranslateElement) initializeGoogleWidget(onReady, onError)
-    else {
-      window.googleTranslateElementInit = () => initializeGoogleWidget(onReady, onError)
-      existingScript.addEventListener('error', onError, { once: true })
-      window.setTimeout(() => {
-        if (!window.google?.translate?.TranslateElement) onError()
-      }, 10_000)
-    }
-    return
+function saveLanguage(language: Language): void {
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  } catch {
+    // The preference still applies for this visit.
   }
-
-  window.googleTranslateElementInit = () => initializeGoogleWidget(onReady, onError)
-  const script = document.createElement('script')
-  script.id = SCRIPT_ID
-  script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
-  script.async = true
-  script.onerror = onError
-  document.head.appendChild(script)
-  window.setTimeout(() => {
-    if (!window.google?.translate?.TranslateElement) onError()
-  }, 10_000)
+  if (language === 'en') {
+    document.cookie = `googtrans=/fr/en;path=/;max-age=${60 * 60 * 24 * 365};SameSite=Lax`
+  } else {
+    document.cookie = 'googtrans=;path=/;max-age=0;SameSite=Lax'
+  }
 }
 
 export function LanguageSelector({ defaultLanguage, label }: LanguageSelectorProps) {
@@ -134,104 +122,86 @@ export function LanguageSelector({ defaultLanguage, label }: LanguageSelectorPro
   const selected = SUPPORTED_LANGUAGES.find((item) => item.code === language) ?? SUPPORTED_LANGUAGES[0]
 
   useEffect(() => {
-    setLanguage(readSavedLanguage(defaultLanguage))
-  }, [defaultLanguage])
+    document.documentElement.lang = language
+    if (language !== 'en') return
+
+    let active = true
+    setLoading(true)
+    loadGoogleTranslator().then((select) => {
+      if (!active) return
+      select.value = 'en'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+      setUnavailable(false)
+    }).catch(() => {
+      if (active) setUnavailable(true)
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
+  }, [language])
 
   useEffect(() => {
-    document.documentElement.lang = language
-  }, [language])
+    setLanguage(readSavedLanguage(defaultLanguage))
+  }, [defaultLanguage])
 
   useEffect(() => {
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpen(false)
     }
     document.addEventListener('pointerdown', closeOnOutsideClick)
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick)
-    }
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick)
   }, [])
 
   useEffect(() => {
-    if (!open) return
-    const selectedIndex = SUPPORTED_LANGUAGES.findIndex((item) => item.code === language)
-    optionRefs.current[selectedIndex]?.focus()
+    if (open) optionRefs.current[language === 'fr' ? 0 : 1]?.focus()
   }, [open, language])
 
-  useEffect(() => {
-    if (language === 'fr') return
-    setLoading(true)
-    loadGoogleTranslator(() => {
-      const select = getTranslateSelect()
-      if (!select) {
-        setLoading(false)
-        setUnavailable(true)
-        return
-      }
-      select.value = language
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-      setLoading(false)
-      setUnavailable(false)
-    }, () => {
-      setLoading(false)
-      setUnavailable(true)
-    })
-  }, [language])
-
   const chooseLanguage = (target: Language) => {
-    if (target === language) return
+    if (target === language) {
+      setOpen(false)
+      return
+    }
     saveLanguage(target)
     window.location.reload()
   }
 
   const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Tab') {
-      setOpen(false)
-      return
-    }
-    const currentIndex = optionRefs.current.indexOf(document.activeElement as HTMLButtonElement)
-    let nextIndex: number | null = null
-    if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1 + SUPPORTED_LANGUAGES.length) % SUPPORTED_LANGUAGES.length
-    if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + SUPPORTED_LANGUAGES.length) % SUPPORTED_LANGUAGES.length
-    if (event.key === 'Home') nextIndex = 0
-    if (event.key === 'End') nextIndex = SUPPORTED_LANGUAGES.length - 1
     if (event.key === 'Escape') {
       event.preventDefault()
       setOpen(false)
       triggerRef.current?.focus()
       return
     }
-    if (nextIndex !== null) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
+      const currentIndex = optionRefs.current.indexOf(document.activeElement as HTMLButtonElement)
+      const nextIndex = currentIndex === 0 ? 1 : 0
       optionRefs.current[nextIndex]?.focus()
     }
   }
 
   return (
     <div className="language-selector" ref={rootRef}>
-      <button ref={triggerRef} type="button" className="language-selector__trigger" aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls="portfolio-language-menu" title={unavailable ? 'Le service de traduction est indisponible' : label} onClick={() => setOpen((value) => !value)}>
+      <button ref={triggerRef} type="button" className="language-selector__trigger" aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls="portfolio-language-menu" title={unavailable ? 'La traduction anglaise est indisponible.' : label} onClick={() => setOpen((value) => !value)}>
         <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-globe'}`} aria-hidden="true"></i>
-        <span>{selected.flag}</span><span className="language-selector__code">{selected.code.toUpperCase()}</span>
+        <span aria-hidden="true">{selected.flag}</span><span className="language-selector__code">{selected.code.toUpperCase()}</span>
         <i className={`fa-solid ${open ? 'fa-chevron-up' : 'fa-chevron-down'} language-selector__chevron`} aria-hidden="true"></i>
       </button>
       {open && <div id="portfolio-language-menu" className="language-selector__menu" role="menu" aria-label={label} onKeyDown={handleMenuKeyDown}>
-        {SUPPORTED_LANGUAGES.map((item, index) => <button ref={(element) => { optionRefs.current[index] = element }} type="button" role="menuitemradio" aria-checked={item.code === language} tabIndex={-1} className={`language-selector__option${item.code === language ? ' language-selector__option--active' : ''}`} key={item.code} onClick={() => { chooseLanguage(item.code); setOpen(false); triggerRef.current?.focus() }}>
+        {SUPPORTED_LANGUAGES.map((item, index) => <button ref={(element) => { optionRefs.current[index] = element }} key={item.code} type="button" role="menuitemradio" aria-checked={item.code === language} tabIndex={item.code === language ? 0 : -1} className={`language-selector__option${item.code === language ? ' language-selector__option--active' : ''}`} onClick={() => chooseLanguage(item.code)}>
           <span className="language-selector__flag" aria-hidden="true">{item.flag}</span><span>{item.nativeName}</span>
           {item.code === language && <i className="fa-solid fa-check" aria-hidden="true"></i>}
         </button>)}
       </div>}
       <div id="google_translate_element" aria-hidden="true" />
       <style>{`
-        #google_translate_element { position: fixed; left: -10000px; top: 0; width: 1px; height: 1px; overflow: hidden; }
-        .goog-te-banner-frame, iframe.skiptranslate, .skiptranslate.goog-te-gadget { display: none !important; }
-        body { top: 0 !important; }
         .language-selector { position: relative; }
-        .language-selector__trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; min-width: 74px; padding: 0 10px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-bg-card) 82%, transparent); color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 700; transition: all var(--transition); }
+        .language-selector__trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; min-width: 74px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg-card); color: var(--color-text-secondary); cursor: pointer; }
         .language-selector__trigger:hover, .language-selector__trigger[aria-expanded='true'] { color: var(--color-text); border-color: var(--color-accent); background: var(--color-accent-soft); }
         .language-selector__code { letter-spacing: 0.04em; }
         .language-selector__chevron { font-size: 0.6rem; color: var(--color-text-muted); }
-        .language-selector__menu { position: absolute; z-index: 1200; top: calc(100% + 10px); right: 0; width: 190px; padding: 6px; background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); animation: language-menu-in 0.15s ease-out; }
-        @keyframes language-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-        .language-selector__option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: 0.875rem; text-align: left; transition: background-color var(--transition), color var(--transition); }
+        .language-selector__menu { position: absolute; z-index: 1200; top: calc(100% + 10px); right: 0; width: 190px; padding: 6px; background: var(--color-bg-card); border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
+        .language-selector__option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: 0.875rem; text-align: left; cursor: pointer; }
         .language-selector__option:hover { background: var(--color-surface); color: var(--color-text); }
         .language-selector__option--active { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 600; }
         .language-selector__flag { font-size: 1rem; }
