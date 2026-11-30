@@ -1,0 +1,1 @@
+-- Extend the public settings query and write path with the project-category data.

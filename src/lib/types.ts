@@ -18,6 +18,7 @@ export interface SiteSettings {
   skills_progress: string
   education_items: EducationItem[]
   achievements: Achievement[]
+  achievement_categories: AchievementCategory[]
   contact_email: string
   contact_phone: string
   contact_location: string
@@ -42,4 +43,10 @@ export interface Achievement {
   description: string
   link_label: string
   link_url: string
+  category: string
+}
+
+export interface AchievementCategory {
+  id: string
+  label: string
 }
