@@ -1,6 +1,7 @@
 import type { SiteSettings } from './types'
 import { DEFAULT_SITE_COPY } from './siteCopy'
 import { DEFAULT_ACHIEVEMENT_CATEGORIES } from './achievementCategories'
+import { DEFAULT_PORTFOLIO_SECTIONS } from './portfolioSections'
 
 /** Static content keeps the public portfolio available without Supabase. */
 const BASE_SITE_SETTINGS: Omit<SiteSettings, 'default_language' | 'security_captcha_enabled' | 'security_honeypot_enabled' | 'turnstile_site_key'> = {
@@ -23,7 +24,7 @@ const BASE_SITE_SETTINGS: Omit<SiteSettings, 'default_language' | 'security_capt
     { year: '2025 →', title: 'Membre actif — Midnight Network', description: 'Implication dans l’écosystème Midnight, une blockchain axée sur la confidentialité.', link_label: 'midnight.network', link_url: 'https://midnight.network/', category: 'blockchain' },
     { year: '2025 →', title: 'Membre actif — Safrochain', description: 'Engagement continu dans l’écosystème Safrochain.', link_label: 'safrochain.com', link_url: 'https://safrochain.com/', category: 'blockchain' },
   ],
-  achievement_categories: [...DEFAULT_ACHIEVEMENT_CATEGORIES], custom_pages: [],
+  achievement_categories: [...DEFAULT_ACHIEVEMENT_CATEGORIES], custom_pages: [], portfolio_sections: [...DEFAULT_PORTFOLIO_SECTIONS],
   contact_email: 'benjaminhuruma@gmail.com', contact_phone: '+243 981 082 394', contact_location: 'Goma, Nord-Kivu, RDC',
   hero_photo_url: '', about_photo_url: '', linkedin_url: 'https://www.linkedin.com/in/benjamin-huruma-6a893539b',
   github_url: 'https://github.com/BenHuruma', twitter_url: 'https://x.com/ben_huruma?s=21', whatsapp_url: 'https://wa.me/243981082394',

@@ -20,6 +20,7 @@ export interface SiteSettings {
   achievements: Achievement[]
   achievement_categories: AchievementCategory[]
   custom_pages: PortfolioPage[]
+  portfolio_sections: PortfolioSectionSetting[]
   contact_email: string
   contact_phone: string
   contact_location: string
@@ -36,3 +37,4 @@ export interface Achievement { year: string; title: string; description: string;
 export interface AchievementCategory { id: string; label: string }
 export interface PortfolioPageSection { id: string; title: string; content: string; visible: boolean }
 export interface PortfolioPage { id: string; slug: string; title: string; visible: boolean; sections: PortfolioPageSection[] }
+export interface PortfolioSectionSetting { id: 'hero' | 'about' | 'skills' | 'education' | 'work' | 'contact'; visible: boolean; order: number }

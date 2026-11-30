@@ -30,21 +30,22 @@ npm run build
 
 ## État de `Portfolio_améliorations`
 
-Les changements sont isolés sur cette branche. `main` et la base Supabase de production ne sont pas modifiées par les commits de développement; le site publié reste celui de `main`.
+Développement isolé sur cette branche. `main` et la base Supabase de production ne sont pas modifiées par ces commits; le site publié reste celui de `main`.
 
-Réalisé : sélecteur français/anglais, masquage des bandeaux Google Translate et du message CAPTCHA redondant, catégories de réalisations avec filtrage public, gestion CMS des catégories et pages personnalisées avec sections éditables. README débarrassé des procédures détaillées de fournisseurs et secrets.
+Réalisé : sélecteur français/anglais, masquage des bandeaux Google Translate et du message CAPTCHA redondant, catégories de réalisations avec filtrage public, gestion CMS des catégories et pages personnalisées, visibilité et réorganisation des sections intégrées.
 
-À terminer : compléter l’administration des sections de la page d’accueil, vérifier le code entier et corriger les résultats du build avant fusion.
+À terminer : corriger les résultats du build, puis vérifier CMS, routes, traduction et contact avant fusion.
 
 ## Migrations Supabase en attente — appliquer à la fin
 
-Aucune migration de cette branche n’a été exécutée. Le push GitHub ne modifie pas Supabase. Une fois le code terminé et vérifié, ouvrez le tableau de bord Supabase du projet actuellement utilisé par le site, sélectionnez **SQL Editor → New query**, puis exécutez le contenu complet de chaque fichier dans cet ordre. Confirmez le nom du projet avant chaque clic sur **Run**.
+Aucune migration de cette branche n’a été exécutée. Le push GitHub ne modifie pas Supabase. Après validation du code, ouvrez le tableau de bord Supabase du projet actuellement utilisé par le site → **SQL Editor → New query**. Pour chaque fichier, dans l’ordre, copiez le fichier SQL entier dans l’éditeur, vérifiez le projet sélectionné et cliquez **Run**.
 
-1. `supabase/migrations/20261130120000_restrict_default_languages_to_fr_en.sql` — limite la langue par défaut à `fr` ou `en` et remet les valeurs non prises en charge à `fr`.
-2. `supabase/migrations/20261130130000_add_achievement_categories.sql` — ajoute les catégories et classe les réalisations existantes sous Blockchain sans supprimer leurs autres données.
-3. `supabase/migrations/20261130140000_add_custom_pages.sql` — ajoute la colonne JSON des pages personnalisées, initialisée vide.
+1. `supabase/migrations/20261130120000_restrict_default_languages_to_fr_en.sql` — limite la langue à `fr`/`en` et remet les valeurs non prises en charge à `fr`.
+2. `supabase/migrations/20261130130000_add_achievement_categories.sql` — ajoute les catégories et classe les réalisations existantes sous Blockchain.
+3. `supabase/migrations/20261130140000_add_custom_pages.sql` — ajoute le champ des pages personnalisées.
+4. `supabase/migrations/20261130150000_add_portfolio_section_layout.sql` — ajoute la configuration de visibilité et d’ordre des sections intégrées.
 
-Ces modifications s’appliqueront à la base partagée, donc également au site `main` qui la lit. Elles ne sont pas automatiques. Faire une sauvegarde avant exécution; appliquer toutes les migrations listées dans l’ordre une seule fois.
+Les migrations affectent la base partagée, donc également la version publiée depuis `main`. Elles ne s’appliquent pas au push GitHub. Faire une sauvegarde Supabase avant exécution et lancer chaque fichier une seule fois.
 
 ## Licence
 
