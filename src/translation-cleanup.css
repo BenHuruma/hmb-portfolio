@@ -1,0 +1,23 @@
+/* Hide all Google Translate chrome without hiding the translated site content. */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+iframe.skiptranslate,
+.goog-te-menu-frame,
+.goog-te-balloon-frame,
+.goog-tooltip,
+.goog-te-spinner-pos,
+.skiptranslate.goog-te-gadget,
+#google_translate_element {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+html,
+body {
+  top: 0 !important;
+}
+
+/* The disabled-CAPTCHA notice is redundant: the contact fallback link remains visible. */
+.contact__delivery-error[role='status'] {
+  display: none !important;
+}
