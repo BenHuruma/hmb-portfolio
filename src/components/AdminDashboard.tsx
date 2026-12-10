@@ -341,7 +341,7 @@ export function AdminDashboard() {
             {photoError && <p className="admin__upload-error" role="alert"><i className="fa-solid fa-circle-exclamation"></i>{photoError}</p>}
             {form.hero_photo_url && (
               <div className="admin__photo-preview">
-                <img src={form.hero_photo_url} alt="Aperçu de la photo d’accueil" />
+                <img src={form.hero_photo_url} alt="Aperçu de la nouvelle photo d’accueil du portfolio" loading="lazy" decoding="async" />
                 <span>Aperçu de la photo enregistrée ou en brouillon</span>
               </div>
             )}

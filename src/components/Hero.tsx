@@ -43,7 +43,7 @@ export function Hero({ settings }: HeroProps) {
         <div className={`hero__visual ${visible ? 'reveal visible' : 'reveal'}`}>
           <div className="hero__photo-wrap">
             <div className="hero__photo-glow"></div>
-            <img src={heroPhoto} alt={settings.hero_name} className="hero__photo" />
+            <img src={heroPhoto} alt={`Portrait professionnel de ${settings.hero_name}, ingénieur logiciel à Goma`} className="hero__photo" loading="eager" fetchPriority="high" decoding="async" />
             <div className="hero__badge">
               <i className="fa-solid fa-location-dot"></i>
               {settings.about_location}

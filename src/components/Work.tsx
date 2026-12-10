@@ -106,7 +106,7 @@ export function Work({ settings }: WorkProps) {
           <h3 className="work__cert-title">{settings.site_copy.certificates_title}</h3>
           <div className="work__cert-grid">
             {settings.site_copy.certificates.map((cert, index) => {
-              const image = { src: resolveCertificateUrl(cert.image_url), alt: cert.alt }
+              const image = { src: resolveCertificateUrl(cert.image_url), alt: cert.alt?.trim() || `Certificat ${cert.title || 'professionnel'} de ${settings.hero_name}` }
               return <button key={`${cert.image_url}-${index}`} className="work__cert-img-btn" onClick={(event) => {
                 openerRef.current = event.currentTarget
                 setModalImg(image)
@@ -123,7 +123,7 @@ export function Work({ settings }: WorkProps) {
         <div className="work__modal" onClick={() => setModalImg(null)}>
           <div className="work__modal-dialog" ref={modalRef} role="dialog" aria-modal="true" aria-label={modalImg.alt} onClick={(event) => event.stopPropagation()}>
             <button ref={closeButtonRef} type="button" className="work__modal-close" aria-label="Fermer l’aperçu" onClick={() => setModalImg(null)}><i className="fa-solid fa-xmark"></i></button>
-            <img src={modalImg.src} alt={modalImg.alt} />
+            <img src={modalImg.src} alt={modalImg.alt} loading="eager" decoding="async" />
           </div>
         </div>
       )}
