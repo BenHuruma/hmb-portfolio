@@ -29,7 +29,7 @@ function PublicSite() {
   const sectionSettings = settings.portfolio_sections?.length ? settings.portfolio_sections : []
   const sectionComponents: Record<PortfolioSectionSetting['id'], (props: { settings: SiteSettings }) => JSX.Element> = { hero: Hero, about: About, skills: Skills, education: Education, work: Work, contact: Contact }
   const visibleNav = settings.site_copy.nav_links.filter((link) => sectionSettings.length === 0 || sectionSettings.some((section) => section.id === link.id && section.visible))
-  return <><Navbar theme={theme} toggleTheme={toggleTheme} copy={{ ...settings.site_copy, nav_links: visibleNav }} defaultLanguage={settings.default_language} /><main>{[...sectionSettings].sort((a, b) => a.order - b.order).filter((section) => section.visible).map((section) => { const Component = sectionComponents[section.id]; return <Component key={section.id} settings={settings} /> })}</main><Footer settings={settings} /></>
+  return <><a className="skip-link" href="#main-content">Aller au contenu principal</a><Navbar theme={theme} toggleTheme={toggleTheme} copy={{ ...settings.site_copy, nav_links: visibleNav }} defaultLanguage={settings.default_language} /><main id="main-content">{[...sectionSettings].sort((a, b) => a.order - b.order).filter((section) => section.visible).map((section) => { const Component = sectionComponents[section.id]; return <Component key={section.id} settings={settings} /> })}</main><Footer settings={settings} /></>
 }
 
 function ProtectedAdmin({ children }: { children: ReactNode }) { const { isAdmin, loading } = useAuth(); if (loading) return <div className="site-loading"><i className="fa-solid fa-spinner fa-spin"></i></div>; return isAdmin ? <>{children}</> : <Navigate to="/admin" replace /> }

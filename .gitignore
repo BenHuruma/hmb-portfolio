@@ -9,3 +9,6 @@ dist/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+.vscode/
+
