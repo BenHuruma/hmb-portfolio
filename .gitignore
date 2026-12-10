@@ -10,5 +10,6 @@ dist/
 # TypeScript build cache
 *.tsbuildinfo
 
+# Editor settings
 .vscode/
 
