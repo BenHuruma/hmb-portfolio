@@ -476,82 +476,9 @@ Le dépôt utilise les workflows suivants :
 
 GitHub Pages ne crée ni n’applique aucune migration Supabase. Les migrations sont validées séparément, puis appliquées explicitement sur la base cible.
 
-## Contrôles avant livraison
+## Qualité et validations
 
-### Build strict
-
-Le projet active les options TypeScript strictes :
-
-- `strict`
-- `noUnusedLocals`
-- `noUnusedParameters`
-- `noFallthroughCasesInSwitch`
-
-Les imports inutilisés doivent être supprimés.
-
-Les types utilisés dans `src/App.tsx` doivent être vérifiés avec les composants réellement exposés.
-
-### Types incomplets
-
-`src/lib/types.ts` doit contenir toutes les propriétés utilisées par `src/lib/settings.ts`, `src/lib/defaultSettings.ts` et les gestionnaires.
-
-Avant la fusion, vérifiez notamment :
-
-- `portfolio_sections` ;
-- `custom_pages` ;
-- `achievement_categories` ;
-- toutes les nouvelles propriétés du texte de site ;
-- toutes les propriétés optionnelles ou héritées.
-
-### Normalisation des réglages
-
-La fonction `mapRow()` doit normaliser toutes les données reçues de Supabase :
-
-- catégories ;
-- réalisations ;
-- pages ;
-- sections ;
-- langue ;
-- sécurité ;
-- textes ;
-- valeurs absentes ;
-- valeurs mal typées ;
-- tableaux invalides.
-
-Elle ne doit pas permettre à une donnée externe d’écraser silencieusement les valeurs sécurisées de repli.
-
-### Brouillons
-
-La gestion des pages doit séparer strictement :
-
-- brouillons locaux ;
-- pages publiées ;
-
-Seules les pages publiées peuvent être envoyées dans `site_settings`.
-
-Les brouillons doivent être :
-
-- limités à l’utilisateur administrateur ;
-- protégés par une clé basée sur l’adresse e-mail ;
-- vérifiés avant restauration ;
-- supprimés après publication ;
-- supprimés ou conservés selon le choix explicite de l’administrateur ;
-- insensibles au contenu public.
-
-### Maintenance du README
-
-Le README doit rester synchronisé avec l’état réel du dépôt :
-
-- documenter les fonctionnalités disponibles sur `main` ;
-- indiquer clairement lesquelles sont déjà fusionnées ;
-- distinguer les tests locaux des migrations réellement appliquées ;
-- expliquer que GitHub Pages ne modifie jamais la base Supabase ;
-- conserver les commandes de développement vérifiées ;
-- ne pas laisser de listes de corrections déjà terminées dans les sections de référence.
-
-### Tests à exécuter
-
-Avant toute fusion :
+Le projet utilise TypeScript en mode strict et compile avec Vite. Avant chaque livraison :
 
 ```bash
 npm ci
@@ -559,122 +486,30 @@ npm run build
 npm run preview
 ```
 
-Vérifications fonctionnelles :
+Les validations fonctionnelles couvrent :
 
-- le site public charge sans Supabase ;
-- le site public charge avec Supabase ;
-- la langue française est la langue par défaut ;
-- le passage à l’anglais fonctionne ;
-- les bandeaux Google Translate sont masqués ;
-- le menu du langage reste accessible ;
-- les réalisations utilisent leur catégorie ;
-- toutes les catégories sont affichées ;
-- aucune réalisation n’est perdue ;
-- les pages visibles sont accessibles ;
-- les pages invisibles ne sont pas rendues ;
-- les sections invisibles ne sont pas rendues ;
-- l’ordre des sections est respecté ;
-- les liens de navigation correspondent aux sections ;
-- les brouillons ne sont pas publiés ;
-- les brouillons résistent à un rechargement ;
-- l’administrateur peut publier un brouillon ;
-- l’administrateur peut supprimer un brouillon ;
-- la sauvegarde sudo est requise ;
-- une mauvaise autorisation est rejetée ;
-- CAPTCHA bloque une soumission invalide ;
-- honeypot n’autorise pas un message automatisé ;
-- le lien e-mail de secours fonctionne ;
-- les images publiques sont accessibles ;
-- les fichiers interdits sont rejetés ;
-- les routes protégées restent interdites ;
-- aucune erreur sensible n’est affichée ;
-- aucune variable secrète n’est exposée.
+- le rendu public avec et sans Supabase ;
+- le choix français/anglais ;
+- les réalisations, catégories et filtres ;
+- les pages publiées et brouillons ;
+- la visibilité et l’ordre des sections ;
+- les routes administratives protégées ;
+- le bouton sudo avant les écritures sensibles ;
+- le CAPTCHA, le honeypot et le secours e-mail ;
+- les permissions RLS et les colonnes publiques Supabase.
 
-### Tests SQL
 
-Avant toute migration en production :
+## Processus de contribution
 
-- sauvegarder la base ;
-- vérifier que `id = 1` existe ;
-- vérifier que `achievement_categories` est valide ;
-- vérifier que toutes les réalisations possèdent une catégorie ;
-- vérifier que `custom_pages` est une liste JSON ;
-- vérifier que `portfolio_sections` contient les six sections ;
-- vérifier qu’aucune colonne n’est dupliquée ;
-- vérifier les contraintes `CHECK` ;
-- vérifier les politiques RLS ;
-- vérifier `portfolio_admin` ;
-- vérifier qu’aucun utilisateur supplémentaire n’est administrateur ;
-- vérifier les permissions `anon` et `authenticated` ;
-- exécuter chaque migration une seule fois.
+1. créer une branche courte depuis `main` ;
+2. développer et documenter la modification ;
+3. exécuter `npm ci` puis `npm run build` ;
+4. tester les flux concernés localement ;
+5. ouvrir une Pull Request vers `main` ;
+6. vérifier le diff et les workflows GitHub Actions ;
+7. fusionner après validation.
 
-### Tests de sécurité
-
-- vérifier que `anon` ne peut pas modifier `site_settings` ;
-- vérifier que `authenticated` ordinaire ne peut pas modifier ;
-- vérifier que seul l’administrateur peut modifier ;
-- vérifier que l’administrateur peut seulement modifier les colonnes autorisées ;
-- vérifier que les secrets ne sont pas présents dans le dépôt ;
-- vérifier que les variables publiques sont les seules variables `VITE_*` ;
-- vérifier que le stockage privé reste privé ;
-- vérifier que les URL publiques ne contiennent aucun secret ;
-- vérifier que les Edge Functions vérifient Turnstile ;
-- vérifier la limitation des requêtes ;
-- vérifier les journaux sans données privées ;
-- vérifier que les erreurs retournées au navigateur sont génériques ;
-- vérifier que les brouillons restent hors de Supabase ;
-- vérifier que les pages privées ne sont pas accessibles par route ;
-- vérifier que les liens externes utilisent les attributs sécurisés ;
-- vérifier que le rendu ne permet aucune injection HTML.
-
-## Processus de fusion recommandé
-
-1. créer la branche `Portfolio_améliorations` ;
-2. effectuer les modifications uniquement sur cette branche ;
-3. exécuter `npm ci` ;
-4. corriger les erreurs TypeScript ;
-5. exécuter `npm run build` ;
-6. vérifier les sorties dans `dist` ;
-7. exécuter les tests fonctionnels ;
-8. vérifier les migrations ;
-9. vérifier les politiques de sécurité ;
-10. documenter les résultats ;
-11. ouvrir une pull request vers `main` ;
-12. demander une revue du diff ;
-13. sauvegarder Supabase ;
-14. appliquer les migrations une fois ;
-15. vérifier `main` ;
-16. fusionner uniquement après validation.
-
-## Sauvegarde avant migration
-
-Avant chaque migration :
-
-- exportez les données de `site_settings` ;
-- exportez les politiques RLS ;
-- exportez les migrations déjà appliquées ;
-- exportez les secrets des Edge Functions ;
-- vérifiez les utilisateurs autorisés ;
-- sauvegardez les données des réalisations ;
-- sauvegardez les catégories ;
-- sauvegardez les pages ;
-- sauvegardez les sections ;
-- vérifiez que la sauvegarde peut être restaurée ;
-- notez la date, le projet Supabase et l’administrateur ayant effectué l’opération.
-
-## Restauration
-
-Si une migration échoue :
-
-- n’appliquez pas une autre migration ;
-- déterminez quelle migration a été partiellement appliquée ;
-- restaurez la sauvegarde ;
-- corrifiez le SQL ;
-- recommencez depuis le point précédent ;
-- n’appliquez une migration qu’une seule fois ;
-- vérifiez `main` avant toute nouvelle modification ;
-- conservez les journaux d’exécution ;
-- ne diffusez jamais les secrets des journaux.
+Pour toute modification de base de données : sauvegarder Supabase, vérifier les migrations déjà appliquées, tester le SQL, puis appliquer une migration une seule fois. Ne jamais intégrer les secrets Supabase dans GitHub Pages ou dans des variables `VITE_*`.
 
 ## Licence
 
