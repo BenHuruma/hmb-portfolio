@@ -29,32 +29,11 @@ Ce dépôt fournit :
 - une sauvegarde locale de certains brouillons ;
 - une page publique disponible même si Supabase est temporairement indisponible.
 
-## État des branches
+## État du dépôt
 
-### Branche `main`
+La branche `main` contient la version publiée et validée du portfolio. Les améliorations de la branche `Portfolio_améliorations` ont été fusionnées après compilation, revue fonctionnelle et application des migrations Supabase.
 
-La branche `main` conserve la version publiée du portfolio.
-
-Les migrations Supabase ne doivent être appliquées qu’après validation complète de la branche `Portfolio_améliorations`.
-
-### Branche `Portfolio_améliorations`
-
-La branche `Portfolio_améliorations` contient les améliorations en cours :
-
-- sélecteur français/anglais ;
-- masquage des interfaces visibles de Google Translate ;
-- catégories des réalisations ;
-- filtrage des réalisations par catégorie ;
-- gestion CMS des réalisations ;
-- gestion des pages personnalisées ;
-- gestion de brouillons de pages ;
-- visibilité configurable des sections intégrées ;
-- ordre configurable des sections intégrées ;
-- préparation d’un workflow de validation TypeScript et Vite ;
-- documentation des migrations Supabase ;
-- durcissement des sauvegardes publiques.
-
-Aucun commit effectué sur cette branche ne doit être fusionné automatiquement sur `main`.
+Les branches temporaires ne doivent pas être conservées indéfiniment. Toute nouvelle évolution doit passer par une branche courte, une Pull Request vers `main`, puis une validation avant déploiement.
 
 ## Améliorations réalisées
 
@@ -488,29 +467,16 @@ Secrets réservés au serveur :
 
 Ces secrets doivent être enregistrés dans les paramètres Edge Functions ou Secrets Supabase.
 
-## Workflow de validation
+## Workflows GitHub Actions
 
-Le workflow GitHub Actions doit être placé uniquement sur la branche d’amélioration.
+Le dépôt utilise les workflows suivants :
 
-Il doit :
+- `Deploy portfolio to GitHub Pages` : déclenché sur `main`, installe les dépendances, construit le projet et déploie `dist` ;
+- `CodeQL` : analyse le code lors des pushes, Pull Requests et selon la planification définie dans GitHub.
 
-- être déclenché lors d’un push sur `Portfolio_améliorations` ;
-- être déclenché lors d’une pull request vers `main` ;
-- utiliser Node.js 22 ;
-- exécuter `npm ci` ;
-- exécuter `npm run build` ;
-- échouer si TypeScript ou Vite trouve une erreur ;
-- ne jamais déployer automatiquement ;
-- ne jamais appliquer une migration ;
-- utiliser uniquement `contents: read` lorsque aucun déploiement n’est nécessaire.
+GitHub Pages ne crée ni n’applique aucune migration Supabase. Les migrations sont validées séparément, puis appliquées explicitement sur la base cible.
 
-Chemin prévu :
-
-```text
-.github/workflows/validate-portfolio-improvements.yml
-```
-
-## Problèmes connus à corriger avant fusion
+## Contrôles avant livraison
 
 ### Build strict
 
@@ -572,17 +538,16 @@ Les brouillons doivent être :
 - supprimés ou conservés selon le choix explicite de l’administrateur ;
 - insensibles au contenu public.
 
-### README obsolète
+### Maintenance du README
 
-Avant fusion, le README doit être mis à jour pour :
+Le README doit rester synchronisé avec l’état réel du dépôt :
 
-- inclure la migration 20261130150000 ;
-- expliquer que le workflow est une validation uniquement ;
-- expliquer que les migrations affectent la base partagée ;
-- retirer les mentions obsolètes indiquant que la gestion des sections reste à terminer ;
-- documenter les contrôles de brouillons ;
-- documenter les résultats du build ;
-- documenter les tests effectués.
+- documenter les fonctionnalités disponibles sur `main` ;
+- indiquer clairement lesquelles sont déjà fusionnées ;
+- distinguer les tests locaux des migrations réellement appliquées ;
+- expliquer que GitHub Pages ne modifie jamais la base Supabase ;
+- conserver les commandes de développement vérifiées ;
+- ne pas laisser de listes de corrections déjà terminées dans les sections de référence.
 
 ### Tests à exécuter
 

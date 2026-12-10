@@ -10,6 +10,10 @@ dist/
 # TypeScript build cache
 *.tsbuildinfo
 
+# Generated Vite config outputs
+vite.config.js
+vite.config.d.ts
+
 # Editor settings
 .vscode/
 
