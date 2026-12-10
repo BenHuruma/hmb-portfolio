@@ -44,7 +44,7 @@ function getTranslateSelect(): HTMLSelectElement | null {
 function loadGoogleTranslator(): Promise<HTMLSelectElement> {
   if (widgetPromise) return widgetPromise
 
-  widgetPromise = new Promise((resolve, reject) => {
+  const promise = new Promise<HTMLSelectElement>((resolve, reject) => {
     let completed = false
     const finish = (select: HTMLSelectElement | null) => {
       if (completed) return
@@ -90,12 +90,14 @@ function loadGoogleTranslator(): Promise<HTMLSelectElement> {
         window.clearInterval(cleanupTimeout)
       }
     }, 100)
-  }).catch((error) => {
+  })
+
+  const handledPromise = promise.catch((error) => {
     widgetPromise = null
     throw error
   })
-
-  return widgetPromise
+  widgetPromise = handledPromise
+  return handledPromise
 }
 
 function saveLanguage(language: Language): void {

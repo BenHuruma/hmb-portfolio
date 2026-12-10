@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useSettings } from '../hooks/useSettings'
 import { updateSettings } from '../lib/settings'
 import { verifySudoPassword } from '../lib/auth'
-import type { PortfolioPage, PortfolioPageSection, SiteSettings } from '../lib/types'
+import type { PortfolioPage, PortfolioPageSection } from '../lib/types'
 
 const slugify = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const newPage = (): PortfolioPage => ({ id: crypto.randomUUID(), slug: '', title: '', visible: true, sections: [{ id: crypto.randomUUID(), title: '', content: '', visible: true }] })

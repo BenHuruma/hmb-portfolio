@@ -28,7 +28,7 @@ export function Work({ settings }: WorkProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
   const categories = settings.achievement_categories?.length ? settings.achievement_categories : [...DEFAULT_ACHIEVEMENT_CATEGORIES]
-  const visibleAchievements = useMemo(() => sortAchievementsNewestFirst(settings.achievements).filter(({ item }) =>
+  const visibleAchievements = useMemo(() => sortAchievementsNewestFirst(settings.achievements).filter((item) =>
     activeCategory === 'all' || (item.category || 'blockchain') === activeCategory,
   ), [settings.achievements, activeCategory])
 
@@ -83,7 +83,7 @@ export function Work({ settings }: WorkProps) {
         </div>}
 
         <div className={`work__grid ${visible ? 'reveal visible' : 'reveal'}`}>
-          {visibleAchievements.map(({ item }, i) => (
+          {visibleAchievements.map((item, i) => (
             <article key={`${item.title}-${i}`} className="work__card">
               <div className="work__card-top">
                 <span className="work__icon"><i className={ICONS[item.title] || 'fa-solid fa-cube'}></i></span>

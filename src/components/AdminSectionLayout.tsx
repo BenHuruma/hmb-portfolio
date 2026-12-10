@@ -5,7 +5,7 @@ import { useSettings } from '../hooks/useSettings'
 import { updateSettings } from '../lib/settings'
 import { verifySudoPassword } from '../lib/auth'
 import { DEFAULT_PORTFOLIO_SECTIONS, PORTFOLIO_SECTION_LABELS } from '../lib/portfolioSections'
-import type { PortfolioSectionSetting, SiteSettings } from '../lib/types'
+import type { PortfolioSectionSetting } from '../lib/types'
 
 export function AdminSectionLayout() {
   const { email } = useAuth()

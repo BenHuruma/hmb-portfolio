@@ -15,3 +15,6 @@ SET achievements = COALESCE((
   FROM jsonb_array_elements(COALESCE(achievements, '[]'::jsonb)) WITH ORDINALITY AS entries(item, ordinal)
 ), '[]'::jsonb)
 WHERE id = 1;
+
+GRANT SELECT (achievement_categories)
+  ON public.site_settings TO anon, authenticated;
