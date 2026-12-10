@@ -22,6 +22,18 @@ export function Navbar({ theme, toggleTheme, copy, defaultLanguage }: NavbarProp
   }, [])
 
   useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        document.querySelector<HTMLButtonElement>('.navbar__menu-btn')?.focus()
+      }
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -58,7 +70,7 @@ export function Navbar({ theme, toggleTheme, copy, defaultLanguage }: NavbarProp
           <span className="navbar__logo-text">{copy.navbar_brand_name}</span>
         </a>
 
-        <ul className={`navbar__links ${menuOpen ? 'navbar__links--open' : ''}`}>
+        <ul id="primary-navigation" className={`navbar__links ${menuOpen ? 'navbar__links--open' : ''}`}>
           {copy.nav_links.map((link) => {
             const href = `#${link.id}`
             return <li key={link.id}>
@@ -81,7 +93,7 @@ export function Navbar({ theme, toggleTheme, copy, defaultLanguage }: NavbarProp
           <button className="navbar__theme-btn" onClick={toggleTheme} aria-label={copy.theme_toggle_label}>
             <i className={`fa-solid ${theme === 'dark' ? 'fa-sun' : 'fa-moon'}`}></i>
           </button>
-          <button className="navbar__menu-btn" onClick={() => setMenuOpen((v) => !v)} aria-label={copy.menu_toggle_label}>
+          <button className="navbar__menu-btn" onClick={() => setMenuOpen((v) => !v)} aria-label={copy.menu_toggle_label} aria-expanded={menuOpen} aria-controls="primary-navigation">
             <i className={`fa-solid ${menuOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
           </button>
         </div>

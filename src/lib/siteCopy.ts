@@ -129,8 +129,8 @@ export const DEFAULT_SITE_COPY: SiteCopy = {
   work_description: "Au fil du temps, j'ai travaillé sur des projets logiciels et je me suis impliqué activement dans plusieurs écosystèmes blockchain.",
   certificates_title: 'Certificats — Midnight Network',
   certificates: [
-    { title: 'Certificat Midnight — Benjamin Huruma', image_url: 'certificatMidnight1.WebP', alt: 'Certificat Midnight — Benjamin Huruma' },
-    { title: 'Certificat Midnight — Benjamin Huruma', image_url: 'CertificatMidnight2.WebP', alt: 'Certificat Midnight — Benjamin Huruma' },
+    { title: 'Certificat Midnight — Benjamin Huruma', image_url: 'certificatMidnight1.WebP', alt: 'Certificat du programme Midnight obtenu par Benjamin Huruma' },
+    { title: 'Certificat Midnight — Benjamin Huruma', image_url: 'CertificatMidnight2.WebP', alt: 'Deuxième certificat du programme Midnight obtenu par Benjamin Huruma' },
   ],
   contact_label: 'Contact',
   contact_heading: 'Restons en contact',

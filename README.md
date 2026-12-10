@@ -1,144 +1,716 @@
 # Portfolio — Benjamin Huruma
 
-Portfolio personnel présentant mon profil, mes compétences, ma formation, mes réalisations et mes coordonnées.
+Portfolio personnel de Benjamin Huruma, ingénieur logiciel à Goma, République démocratique du Congo, spécialisé dans le développement logiciel, le web, la blockchain, la cybersécurité et les technologies numériques.
 
-## Fonctionnalités
+## Technologies principales
 
-- Site responsive avec thèmes clair et sombre.
-- Sections profil, compétences, formation, réalisations et contact.
-- Contenu administré une seule fois en français et traduction à la demande dans 10 langues.
-- Sélecteur de langue avec préférence du visiteur et langue par défaut configurable.
-- Tableau de bord admin organisé en sections, avec brouillon local restauré après fermeture du navigateur.
-- Formulaire de contact envoyé par une fonction Supabase, avec lien mailto de secours.
-- Contenu public de secours intégré : le site reste consultable sans Supabase.
+- React 18
+- TypeScript
+- Vite
+- React Router
+- Supabase
+- GitHub Pages
+- Cloudflare Turnstile
+- GitHub Actions
+- SQL / PostgreSQL
 
-## Technologies
+## Objectifs du projet
 
-- React, TypeScript et Vite.
-- React Router.
-- Supabase Auth, PostgreSQL avec RLS et Supabase Storage.
+Ce dépôt fournit :
+
+- un portfolio public bilingue français/anglais ;
+- une interface d’administration protégée ;
+- la gestion des contenus du portfolio ;
+- la gestion des réalisations et de leurs catégories ;
+- la gestion de pages personnalisées ;
+- la configuration de l’affichage des sections de la page d’accueil ;
+- un formulaire de contact sécurisé ;
+- une publication statique sur GitHub Pages ;
+- une sauvegarde locale de certains brouillons ;
+- une page publique disponible même si Supabase est temporairement indisponible.
+
+## État des branches
+
+### Branche `main`
+
+La branche `main` conserve la version publiée du portfolio.
+
+Les migrations Supabase ne doivent être appliquées qu’après validation complète de la branche `Portfolio_améliorations`.
+
+### Branche `Portfolio_améliorations`
+
+La branche `Portfolio_améliorations` contient les améliorations en cours :
+
+- sélecteur français/anglais ;
+- masquage des interfaces visibles de Google Translate ;
+- catégories des réalisations ;
+- filtrage des réalisations par catégorie ;
+- gestion CMS des réalisations ;
+- gestion des pages personnalisées ;
+- gestion de brouillons de pages ;
+- visibilité configurable des sections intégrées ;
+- ordre configurable des sections intégrées ;
+- préparation d’un workflow de validation TypeScript et Vite ;
+- documentation des migrations Supabase ;
+- durcissement des sauvegardes publiques.
+
+Aucun commit effectué sur cette branche ne doit être fusionné automatiquement sur `main`.
+
+## Améliorations réalisées
+
+### Sélecteur de langue
+
+Le sélecteur limite volontairement l’interface à deux langues :
+
+- français ;
+- anglais.
+
+La langue française reste la langue principale et sert de source à la traduction. La langue enregistrée par l’administrateur peut être `fr` ou `en`.
+
+Le choix du visiteur est enregistré dans le navigateur. Google Translate reste le moteur technique d’anglais, mais ses bandeaux, fenêtres flottantes et éléments graphiques sont masqués.
+
+### Réalisations et catégories
+
+Les réalisations peuvent être classées dans des catégories configurables.
+
+La catégorie `blockchain` est conservée comme catégorie de repli afin que les réalisations existantes restent compatibles avec les anciennes versions du modèle de données.
+
+Fonctions disponibles :
+
+- création de catégories ;
+- modification du libellé des catégories ;
+- suppression des catégories autres que `blockchain` ;
+- classement de chaque réalisation ;
+- mise à jour automatique de la catégorie des éléments concernés ;
+- filtrage public des réalisations ;
+- retour à toutes les réalisations.
+
+### Pages personnalisées
+
+Le gestionnaire permet :
+
+- d’ajouter une page ;
+- de supprimer une page ;
+- de définir un titre ;
+- de définir un identifiant URL ;
+- de publier ou dépublier une page ;
+- d’ajouter des sections ;
+- de supprimer des sections ;
+- d’activer ou désactiver une section ;
+- d’éditer le contenu de chaque section ;
+- d’ouvrir la page publiée dans un nouvel onglet.
+
+Les pages publiées sont accessibles sous :
+
+```text
+/pages/identifiant
+```
+
+Les brouillons ne doivent jamais être envoyés dans `site_settings`, car cette ligne peut être lisible publiquement. Ils doivent rester dans le stockage local de l’administrateur jusqu’à publication.
+
+### Sections de la page d’accueil
+
+Les six sections intégrées sont configurables :
+
+1. Accueil ;
+2. À propos ;
+3. Compétences ;
+4. Formation ;
+5. Réalisations ;
+6. Contact.
+
+Pour chaque section :
+
+- l’affichage peut être activé ou désactivé ;
+- l’ordre peut être modifié avec les boutons haut/bas ;
+- la configuration est enregistrée dans Supabase ;
+- la navigation masque les liens vers les sections désactivées.
+
+Les gestionnaires doivent vérifier que chaque section existe dans le modèle de données avant son utilisation.
+
+### Administration
+
+L’administration comprend plusieurs gestionnaires :
+
+- tableau de bord principal ;
+- gestion des réalisations ;
+- gestion des catégories ;
+- gestion des pages ;
+- gestion des sections de la page d’accueil ;
+- gestion des photos ;
+- gestion des textes du site ;
+- gestion du CAPTCHA ;
+- gestion des honeypots ;
+- gestion des réseaux sociaux.
+
+Toute modification sensible utilise la vérification de mot de passe administrateur sudo avant l’écriture Supabase.
+
+## Exigences de sécurité
+
+### Administrateur unique
+
+Seul l’utilisateur enregistré dans la table `portfolio_admin` est autorisé à modifier les réglages du portfolio.
+
+Les règles RLS existantes doivent rester activées.
+
+La fonction `is_portfolio_admin()` :
+
+- utilise `SECURITY DEFINER` ;
+- impose un `search_path` vide ;
+- n’expose pas l’UUID de l’administrateur ;
+- reste réservée aux utilisateurs authentifiés ;
+- vérifie une ligne unique dont l’identifiant est égal à `1`.
+
+Ne créez jamais de privilège de modification pour `anon`.
+
+### Vérification sudo
+
+Les écritures administratives ne doivent pas dépendre uniquement de l’état React ou du navigateur.
+
+Chaque opération doit :
+
+1. vérifier l’utilisateur connecté ;
+2. vérifier que cet utilisateur est l’administrateur autorisé ;
+3. demander le mot de passe sudo ;
+4. vérifier ce mot de passe côté serveur ou par la fonction de sécurité prévue ;
+5. appliquer l’écriture grâce aux politiques RLS ;
+6. gérer les erreurs sans divulguer de secret.
+
+Le mot de passe sudo ne doit jamais être ajouté au dépôt ou à une variable `VITE_*`.
+
+### Confidentialité des données
+
+Le tableau `site_settings` est utilisé par le site public.
+
+Il ne doit donc contenir que du contenu destiné au public :
+
+- textes ;
+- titres ;
+- URL publiques ;
+- réglages publics ;
+- catégories ;
+- réalisations publiées ;
+- pages publiées ;
+- configuration publique des sections.
+
+Il ne doit jamais contenir :
+
+- mot de passe ;
+- secret Supabase ;
+- secret Turnstile ;
+- clé Resend ;
+- sel de limitation ;
+- données privées ;
+- brouillons ;
+- contenu réservé ;
+- jetons d’accès.
+
+Les variables réservées au navigateur peuvent contenir des clés publiques uniquement.
+
+### CAPTCHA Turnstile
+
+Le formulaire de contact peut exiger Cloudflare Turnstile.
+
+Principes :
+
+- la clé publique `turnstile_site_key` est visible par conception ;
+- la clé secrète Turnstile doit rester dans Supabase Edge Functions ;
+- le navigateur doit envoyer un jeton ;
+- l’Edge Function doit vérifier ce jeton auprès de Cloudflare ;
+- une clé absente doit bloquer l’envoi direct ;
+- une erreur CAPTCHA doit afficher un lien e-mail de secours ;
+- le jeton doit être invalidé après un envoi réussi ou expiré.
+
+Ne placez jamais la clé secrète dans `VITE_*`, dans un fichier React ou dans Git.
+
+### Honeypot
+
+Le champ invisible `website` doit rester masqué aux visiteurs humains.
+
+Il peut être utilisé comme deuxième contrôle contre certains robots.
+
+Les bots, les systèmes d’automatisation et les clients automatisés doivent également être soumis aux limites côté Edge Function.
+
+### Limitation des envois
+
+Le formulaire de contact doit être limité côté serveur.
+
+Les mesures doivent inclure :
+
+- vérification du type de requête ;
+- validation des champs ;
+- longueur maximale des valeurs ;
+- validation de l’adresse e-mail ;
+- contrôle du honeypot ;
+- contrôle Turnstile ;
+- limitation selon l’adresse IP ou un identifiant dérivé ;
+- limitation selon le sel serveur ;
+- journalisation minimale ;
+- messages d’erreur sans données sensibles ;
+- mécanisme de secours par e-mail.
+
+### Formulaire de contact
+
+Les données saisies doivent être validées côté navigateur puis côté serveur.
+
+Longueur recommandée :
+
+- nom : limité ;
+- e-mail : validé ;
+- message : limité ;
+- honeypot : non rempli par un humain ;
+- CAPTCHA : obligatoire si activé.
+
+Le lien `mailto:` constitue un secours accessible.
+
+Si Supabase est indisponible :
+
+- le formulaire doit expliquer l’indisponibilité ;
+- aucune donnée sensible ne doit être journalisée inutilement ;
+- le lien e-mail doit rester utilisable ;
+- les tentatives répétées ne doivent pas exposer les secrets du serveur.
+
+### Stockage des photos
+
+Les fichiers téléversés doivent respecter les restrictions existantes :
+
+- formats autorisés : JPEG, PNG, WebP, GIF, AVIF ;
+- taille maximale : 10 Mo ;
+- validation côté navigateur ;
+- validation supplémentaire côté stockage ;
+- restrictions MIME ;
+- téléversement réservé à l’administrateur ;
+- aucune exécution de fichier ;
+- extension et type vérifiés ;
+- URL publique utilisée uniquement si le modèle de stockage l’autorise ;
+- noms de fichiers normalisés.
+
+### Routes publiques
+
+Les routes doivent être limitées aux éléments publiés.
+
+Une page personnalisée doit être affichée uniquement si :
+
+- `item.visible === true` ;
+- son slug correspond exactement à la route ;
+- son titre et son slug ont été validés ;
+- elle ne contient pas de référence dangereuse.
+
+Les sections doivent être affichées uniquement si `section.visible === true`.
+
+Les routes internes sensibles doivent rester protégées par `isAdmin`.
+
+### Sécurité du rendu
+
+Le contenu CMS doit être rendu comme texte.
+
+Il ne doit pas être interprété comme HTML brut.
+
+Évitez :
+
+- `dangerouslySetInnerHTML` ;
+- injection directe de HTML ;
+- URL JavaScript ;
+- liens externes sans `noopener` ;
+- liens externes sans `noreferrer` ;
+- attributs dynamiques non validés ;
+- iframe administrable ;
+- scripts générés depuis le CMS ;
+- contenu arbitraire provenant du stockage local.
+
+## Modèle de données
+
+### Réalisations
+
+```typescript
+interface Achievement {
+  year: string
+  title: string
+  description: string
+  link_label: string
+  link_url: string
+  category?: string
+}
+```
+
+### Catégorie de réalisation
+
+```typescript
+interface AchievementCategory {
+  id: string
+  label: string
+}
+```
+
+### Page personnalisée
+
+```typescript
+interface PortfolioPage {
+  id: string
+  slug: string
+  title: string
+  visible: boolean
+  sections: PortfolioPageSection[]
+}
+```
+
+### Section de page personnalisée
+
+```typescript
+interface PortfolioPageSection {
+  id: string
+  title: string
+  content: string
+  visible: boolean
+}
+```
+
+### Section intégrée
+
+```typescript
+interface PortfolioSectionSetting {
+  id: 'hero' | 'about' | 'skills' | 'education' | 'work' | 'contact'
+  visible: boolean
+  order: number
+}
+```
+
+## Migrations Supabase
+
+Les migrations ne sont pas automatiques. GitHub Pages ne les applique pas.
+
+Aucune migration ne doit être exécutée sur la base de production avant :
+
+- la sauvegarde complète ;
+- le test du build ;
+- la vérification du tableau d’administration ;
+- la vérification des politiques RLS ;
+- la vérification des pages publiées ;
+- la vérification des brouillons locaux ;
+- la vérification du formulaire ;
+- la confirmation du projet Supabase cible ;
+- la confirmation que chaque migration sera exécutée une seule fois.
+
+### Ordre recommandé
+
+Exécutez les migrations dans cet ordre avec le SQL Editor Supabase :
+
+1. `20261130120000_restrict_default_languages_to_fr_en.sql`
+2. `20261130130000_add_achievement_categories.sql`
+3. `20261130140000_add_custom_pages.sql`
+4. `20261130150000_add_portfolio_section_layout.sql`
+
+### 1. Restriction des langues
+
+`20261130120000_restrict_default_languages_to_fr_en.sql`
+
+Cette migration :
+
+- remet les valeurs non prises en charge à `fr` ;
+- supprime l’ancien contrôle de langue ;
+- redéfinit la valeur par défaut à `fr` ;
+- ajoute une contrainte acceptant uniquement `fr` et `en`.
+
+### 2. Catégories des réalisations
+
+`20261130130000_add_achievement_categories.sql`
+
+Cette migration :
+
+- ajoute la colonne JSON `achievement_categories` ;
+- initialise les catégories Blockchain, Solutions numériques et Environnement ;
+- complète les réalisations sans catégorie avec `blockchain` ;
+- préserve les données JSON existantes ;
+- conserve l’ordre des réalisations.
+
+### 3. Pages personnalisées
+
+`20261130140000_add_custom_pages.sql`
+
+Cette migration :
+
+- ajoute la colonne JSON `custom_pages` ;
+- initialise sa valeur à une liste vide ;
+- rend cette colonne disponible au CMS ;
+- rend nécessaire une validation côté application avant publication.
+
+### 4. Sections de la page d’accueil
+
+`20261130150000_add_portfolio_section_layout.sql`
+
+Cette migration :
+
+- ajoute la colonne JSON `portfolio_sections` ;
+- initialise les six sections intégrées ;
+- rend toutes les sections visibles ;
+- initialise les positions dans l’ordre actuel ;
+- permet l’édition ultérieure de la visibilité et de l’ordre.
 
 ## Développement local
 
+Installer les dépendances :
+
 ```bash
 npm ci
+```
+
+Démarrer le serveur :
+
+```bash
 npm run dev
 ```
 
-Pour compiler le site :
+Construire le projet :
 
 ```bash
 npm run build
 ```
 
-## Configuration
+Prévisualiser le build :
 
-La configuration Supabase est facultative pour le site public. Pour utiliser l’administration, définissez `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` dans un fichier `.env` local ou dans les secrets GitHub Actions pour la publication. La clé publique anon/Publishable est destinée au navigateur ; ne placez jamais une clé `service_role` dans l’application.
-
-Le site met en cache sur l’appareil du visiteur les derniers réglages lus avec succès dans Supabase et les affiche si le backend est momentanément indisponible. Ce cache est local à chaque navigateur ; il ne remplace pas une copie globale de la base. L’administration désactive toute sauvegarde lorsqu’elle affiche ce contenu de secours. La première visite d’un nouvel appareil sans Supabase utilise toujours les valeurs intégrées au code.
-
-### Activer l’envoi direct et la protection anti-bots du formulaire
-
-Le formulaire envoie par une Edge Function Supabase. Quand la clé Resend est configurée, Resend est tenté **deux fois** avec la même clé d’idempotence. Si les deux requêtes échouent, le navigateur ouvre un brouillon mailto prérempli ; le lien mailto reste aussi visible sous le formulaire. Si la clé Resend est absente, la fonction détecte la configuration manquante sans requête fournisseur et passe directement au mailto. Un CAPTCHA invalide, un honeypot rempli, une origine interdite ou une limite atteinte ne déclenchent jamais le fallback automatique. La protection CAPTCHA est activée par défaut dans **Admin → Sécurité**. La liaison GitHub–Supabase seule ne déploie ni la fonction, ni ses secrets, ni les migrations.
-
-#### 1. Configurer un expéditeur Resend gratuit
-
-1. Dans VS Code, gardez ouvert le dépôt `hmb-portfolio`. Ouvrez un navigateur et allez sur <https://resend.com/>. Créez/connectez-vous à votre compte.
-2. Dans Resend, ouvrez **Domains → Add Domain** et ajoutez un domaine que vous contrôlez. Resend ne permet pas de choisir librement une adresse Gmail comme expéditeur vérifié ; utilisez une adresse sur le domaine que vous vérifierez.
-3. Resend affiche les enregistrements DNS à créer (notamment SPF et DKIM). Ouvrez le site où vous gérez le DNS de votre domaine, créez les enregistrements exactement comme indiqués, puis attendez que Resend marque le domaine **Verified**.
-4. Dans Resend, ouvrez **API Keys → Create API Key**. Copiez la clé une seule fois et gardez-la secrète. Pour le forfait gratuit, vérifiez dans le tableau de bord Resend les quotas et restrictions actuels ; la fonction ne peut pas contourner ces limites.
-5. Notez `CONTACT_FROM_EMAIL`, par exemple `Portfolio <contact@votre-domaine.example>`, et `CONTACT_TO_EMAIL`, votre boîte de réception. Le domaine de l’expéditeur doit être celui que Resend a vérifié.
-6. Si Resend indique que votre compte est en mode test, l’envoi peut être limité à l’adresse propriétaire du compte. Respectez le destinataire de test affiché par Resend et vérifiez le domaine avant d’essayer d’envoyer vers une autre boîte. Le forfait gratuit ne supprime pas cette restriction éventuelle.
-
-#### 2. Créer le CAPTCHA gratuit Cloudflare Turnstile
-
-1. Ouvrez <https://dash.cloudflare.com/> et connectez-vous/créez un compte gratuit.
-2. Dans le tableau de bord, ouvrez **Turnstile → Add widget**.
-3. Donnez-lui un nom, choisissez le mode **Managed**, puis ajoutez les domaines `benhuruma.github.io` et, pour les essais locaux, `localhost`. Enregistrez.
-4. Copiez les deux valeurs fournies : **Site Key** et **Secret Key**. La Site Key est publique ; la Secret Key est confidentielle. Le mode administré affiche un défi supplémentaire lorsqu’il le juge nécessaire ; aucun CAPTCHA ne garantit à lui seul que chaque visiteur est humain.
-
-#### 3. Appliquer les migrations SQL dans le bon ordre
-
-1. Ouvrez <https://supabase.com/dashboard> et sélectionnez le projet correspondant à `VITE_SUPABASE_URL` du dépôt.
-2. Dans le menu de ce projet, choisissez **SQL Editor → New query**.
-3. Depuis VS Code, ouvrez `supabase/migrations/20261107140000_add_contact_rate_limit.sql`, faites `Ctrl+A`, `Ctrl+C`, collez tout le SQL dans la nouvelle requête et cliquez **Run**. Attendez un succès.
-4. Recommencez dans une nouvelle requête avec `supabase/migrations/20261107150000_add_contact_security_settings.sql`.
-5. Vérifiez qu’aucune requête n’a affiché d’erreur. La première migration ajoute le stockage privé de limitation ; la seconde ajoute les options CAPTCHA publiques et activées par défaut. Les secrets ne sont pas dans ces migrations.
-
-#### 4. Ajouter les secrets au projet Supabase
-
-1. Dans Supabase, toujours dans le bon projet, ouvrez **Edge Functions → Secrets** (selon l’interface : **Project Settings → Edge Functions → Secrets**).
-2. Ajoutez ces secrets **un par un**, exactement sous ces noms :
-
-| Nom | Valeur |
-| --- | --- |
-| `RESEND_API_KEY` | Clé API créée dans Resend |
-| `CONTACT_FROM_EMAIL` | Adresse expéditrice du domaine vérifié, ex. `Portfolio <contact@votre-domaine.example>` |
-| `CONTACT_TO_EMAIL` | Boîte où vous voulez recevoir les messages |
-| `TURNSTILE_SECRET_KEY` | Secret Key donnée par Cloudflare Turnstile |
-| `CONTACT_RATE_LIMIT_SALT` | Secret aléatoire propre au projet, d’au moins 32 octets |
-| `ALLOWED_ORIGINS` | `https://benhuruma.github.io,http://localhost:5173` |
-
-Pour générer `CONTACT_RATE_LIMIT_SALT` dans PowerShell intégré à VS Code, exécutez :
-
-```powershell
-[Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```bash
+npm run preview
 ```
 
-Collez la valeur directement dans le secret Supabase. Ne l’enregistrez ni dans README, ni dans Git, ni dans un `.env` du frontend. Supabase fournit à la fonction `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`; la fonction emploie la clé service uniquement côté serveur pour appeler la limitation SQL. **Ne créez jamais `VITE_SUPABASE_SERVICE_ROLE_KEY` et ne copiez aucune clé Resend/Turnstile secrète dans GitHub Actions ou le code React.**
+## Variables d’environnement
 
-#### 5. Relier le dépôt dans VS Code et déployer la fonction
+Créer `.env` à partir de `.env.example`.
 
-La connexion du projet Supabase à GitHub ne déploie pas forcément les Edge Functions. Il faut publier explicitement la fonction :
+N’ajoutez jamais de secret dans une variable commençant par `VITE_*`, car ces variables sont intégrées dans le bundle public.
 
-1. Dans VS Code, ouvrez **Terminal → New Terminal**, et vérifiez que le dossier courant est la racine `hmb-portfolio` (celle qui contient `package.json` et `supabase/`).
-2. Vérifiez `node --version` et `npm --version`. Puis authentifiez la CLI :
+Secrets réservés au serveur :
 
-	```powershell
-	npx supabase@latest login
-	```
+- `TURNSTILE_SECRET_KEY`
+- `CONTACT_RATE_LIMIT_SALT`
+- `RESEND_API_KEY`
+- `CONTACT_FROM_EMAIL`
+- `CONTACT_TO_EMAIL`
 
-	Si un navigateur s’ouvre, connectez-vous à Supabase. Si la CLI demande un access token, créez-le dans les paramètres de votre compte Supabase et collez-le uniquement dans ce terminal.
-3. Dans Supabase **Project Settings → General**, copiez le **Project Reference**. Comparez-le au sous-domaine avant `.supabase.co` de `VITE_SUPABASE_URL` afin de ne pas déployer sur un autre projet.
-4. Dans le terminal VS Code, liez précisément le dépôt local à ce projet :
+Ces secrets doivent être enregistrés dans les paramètres Edge Functions ou Secrets Supabase.
 
-	```powershell
-	npx supabase@latest link --project-ref VOTRE_PROJECT_REF
-	```
+## Workflow de validation
 
-	Remplacez `VOTRE_PROJECT_REF` par la vraie référence. Si la CLI demande le mot de passe de la base, saisissez-le dans le terminal ; ne le partagez pas.
-5. Déployez la fonction :
+Le workflow GitHub Actions doit être placé uniquement sur la branche d’amélioration.
 
-	```powershell
-	npx supabase@latest functions deploy contact-message --project-ref VOTRE_PROJECT_REF
-	```
+Il doit :
 
-6. Dans Supabase, ouvrez **Edge Functions** et vérifiez que `contact-message` est listée comme déployée. GitHub Actions ne publie que le site statique ; cette commande publie la fonction sur Supabase.
+- être déclenché lors d’un push sur `Portfolio_améliorations` ;
+- être déclenché lors d’une pull request vers `main` ;
+- utiliser Node.js 22 ;
+- exécuter `npm ci` ;
+- exécuter `npm run build` ;
+- échouer si TypeScript ou Vite trouve une erreur ;
+- ne jamais déployer automatiquement ;
+- ne jamais appliquer une migration ;
+- utiliser uniquement `contents: read` lorsque aucun déploiement n’est nécessaire.
 
-#### 6. Configurer la section Sécurité de l’admin
+Chemin prévu :
 
-1. Ouvrez l’administration du site et allez dans l’onglet **Sécurité**.
-2. Laissez **Activer le CAPTCHA Cloudflare Turnstile** coché. Collez la **Site Key** Cloudflare dans le champ **Clé publique Turnstile**. Ne collez pas sa Secret Key dans ce champ.
-3. Laissez aussi **Activer le champ honeypot** coché. Il est invisible aux visiteurs normaux et filtrera certains bots simples. Les deux options sont revérifiées par la fonction serveur à chaque demande ; une modification côté navigateur ne permet pas de désactiver la protection serveur.
-4. Cliquez sur **Enregistrer les modifications** et confirmez avec le sudo. Toutes les modifications de configuration restent protégées par sudo.
+```text
+.github/workflows/validate-portfolio-improvements.yml
+```
 
-#### 7. Tester l’envoi et le secours mailto
+## Problèmes connus à corriger avant fusion
 
-1. Ouvrez <https://benhuruma.github.io/hmb-portfolio/>, allez à Contact, remplissez le formulaire et complétez le défi Turnstile.
-2. Vérifiez la boîte `CONTACT_TO_EMAIL`, y compris les spams. Répondez au message pour vérifier l’adresse Reply-To du visiteur.
-3. Si Resend échoue, la fonction le tente deux fois, puis ouvre un brouillon mailto ; si le navigateur n’a pas d’application mail, cliquez sur le lien de secours visible sous le formulaire et copiez/envoyez le texte dans votre messagerie.
-4. Si le CAPTCHA est refusé, si la limite (5 demandes par 10 minutes) est dépassée ou si la vérification de sécurité est indisponible, le formulaire **ne contourne pas cette protection par un envoi automatique**. Le visiteur peut toujours utiliser explicitement le mailto de secours.
-5. En cas d’échec, consultez **Supabase → Edge Functions → contact-message → Logs** et **Resend → Emails/Logs**. Ne publiez pas les secrets ni les jetons CAPTCHA dans un ticket ou une capture.
+### Build strict
 
-Les options CAPTCHA et honeypot sont configurables dans la section **Sécurité** du tableau de bord et sauvegardées avec sudo. Les secrets Resend et Turnstile ne sont configurables que dans les secrets côté serveur de Supabase.
+Le projet active les options TypeScript strictes :
 
-Les textes publics configurables, la navigation, les points forts et les certificats sont enregistrés dans le champ `site_copy` de `site_settings` et modifiables depuis l’administration en français. Google Translate est chargé uniquement lorsqu’un visiteur choisit une langue autre que le français. Les traductions et connexions externes nécessitent Internet. Les dix langues sont triées alphabétiquement : arabe, bengali, chinois, anglais, français, hindi, portugais, russe, espagnol et swahili. La langue par défaut est configurable dans l’administration. La photo d’accueil peut être fournie par URL ou téléversée (JPEG, PNG, WebP, GIF ou AVIF, 10 Mo maximum) ; le téléversement et la sauvegarde exigent une vérification sudo. Appliquez les migrations de `supabase/migrations` dans l’ordre chronologique. L’administration est limitée au compte autorisé par la base de données.
+- `strict`
+- `noUnusedLocals`
+- `noUnusedParameters`
+- `noFallthroughCasesInSwitch`
 
-## Publication
+Les imports inutilisés doivent être supprimés.
 
-Le workflow `.github/workflows/deploy-pages.yml` construit et publie le site sur GitHub Pages lors d’un push vers `main` ou `master`. Adresse actuelle : <https://benhuruma.github.io/hmb-portfolio/>.
+Les types utilisés dans `src/App.tsx` doivent être vérifiés avec les composants réellement exposés.
 
-## Contact
+### Types incomplets
 
-- Email : benjaminhuruma@gmail.com
-- Localisation : Goma, Nord-Kivu, RDC
+`src/lib/types.ts` doit contenir toutes les propriétés utilisées par `src/lib/settings.ts`, `src/lib/defaultSettings.ts` et les gestionnaires.
+
+Avant la fusion, vérifiez notamment :
+
+- `portfolio_sections` ;
+- `custom_pages` ;
+- `achievement_categories` ;
+- toutes les nouvelles propriétés du texte de site ;
+- toutes les propriétés optionnelles ou héritées.
+
+### Normalisation des réglages
+
+La fonction `mapRow()` doit normaliser toutes les données reçues de Supabase :
+
+- catégories ;
+- réalisations ;
+- pages ;
+- sections ;
+- langue ;
+- sécurité ;
+- textes ;
+- valeurs absentes ;
+- valeurs mal typées ;
+- tableaux invalides.
+
+Elle ne doit pas permettre à une donnée externe d’écraser silencieusement les valeurs sécurisées de repli.
+
+### Brouillons
+
+La gestion des pages doit séparer strictement :
+
+- brouillons locaux ;
+- pages publiées ;
+
+Seules les pages publiées peuvent être envoyées dans `site_settings`.
+
+Les brouillons doivent être :
+
+- limités à l’utilisateur administrateur ;
+- protégés par une clé basée sur l’adresse e-mail ;
+- vérifiés avant restauration ;
+- supprimés après publication ;
+- supprimés ou conservés selon le choix explicite de l’administrateur ;
+- insensibles au contenu public.
+
+### README obsolète
+
+Avant fusion, le README doit être mis à jour pour :
+
+- inclure la migration 20261130150000 ;
+- expliquer que le workflow est une validation uniquement ;
+- expliquer que les migrations affectent la base partagée ;
+- retirer les mentions obsolètes indiquant que la gestion des sections reste à terminer ;
+- documenter les contrôles de brouillons ;
+- documenter les résultats du build ;
+- documenter les tests effectués.
+
+### Tests à exécuter
+
+Avant toute fusion :
+
+```bash
+npm ci
+npm run build
+npm run preview
+```
+
+Vérifications fonctionnelles :
+
+- le site public charge sans Supabase ;
+- le site public charge avec Supabase ;
+- la langue française est la langue par défaut ;
+- le passage à l’anglais fonctionne ;
+- les bandeaux Google Translate sont masqués ;
+- le menu du langage reste accessible ;
+- les réalisations utilisent leur catégorie ;
+- toutes les catégories sont affichées ;
+- aucune réalisation n’est perdue ;
+- les pages visibles sont accessibles ;
+- les pages invisibles ne sont pas rendues ;
+- les sections invisibles ne sont pas rendues ;
+- l’ordre des sections est respecté ;
+- les liens de navigation correspondent aux sections ;
+- les brouillons ne sont pas publiés ;
+- les brouillons résistent à un rechargement ;
+- l’administrateur peut publier un brouillon ;
+- l’administrateur peut supprimer un brouillon ;
+- la sauvegarde sudo est requise ;
+- une mauvaise autorisation est rejetée ;
+- CAPTCHA bloque une soumission invalide ;
+- honeypot n’autorise pas un message automatisé ;
+- le lien e-mail de secours fonctionne ;
+- les images publiques sont accessibles ;
+- les fichiers interdits sont rejetés ;
+- les routes protégées restent interdites ;
+- aucune erreur sensible n’est affichée ;
+- aucune variable secrète n’est exposée.
+
+### Tests SQL
+
+Avant toute migration en production :
+
+- sauvegarder la base ;
+- vérifier que `id = 1` existe ;
+- vérifier que `achievement_categories` est valide ;
+- vérifier que toutes les réalisations possèdent une catégorie ;
+- vérifier que `custom_pages` est une liste JSON ;
+- vérifier que `portfolio_sections` contient les six sections ;
+- vérifier qu’aucune colonne n’est dupliquée ;
+- vérifier les contraintes `CHECK` ;
+- vérifier les politiques RLS ;
+- vérifier `portfolio_admin` ;
+- vérifier qu’aucun utilisateur supplémentaire n’est administrateur ;
+- vérifier les permissions `anon` et `authenticated` ;
+- exécuter chaque migration une seule fois.
+
+### Tests de sécurité
+
+- vérifier que `anon` ne peut pas modifier `site_settings` ;
+- vérifier que `authenticated` ordinaire ne peut pas modifier ;
+- vérifier que seul l’administrateur peut modifier ;
+- vérifier que l’administrateur peut seulement modifier les colonnes autorisées ;
+- vérifier que les secrets ne sont pas présents dans le dépôt ;
+- vérifier que les variables publiques sont les seules variables `VITE_*` ;
+- vérifier que le stockage privé reste privé ;
+- vérifier que les URL publiques ne contiennent aucun secret ;
+- vérifier que les Edge Functions vérifient Turnstile ;
+- vérifier la limitation des requêtes ;
+- vérifier les journaux sans données privées ;
+- vérifier que les erreurs retournées au navigateur sont génériques ;
+- vérifier que les brouillons restent hors de Supabase ;
+- vérifier que les pages privées ne sont pas accessibles par route ;
+- vérifier que les liens externes utilisent les attributs sécurisés ;
+- vérifier que le rendu ne permet aucune injection HTML.
+
+## Processus de fusion recommandé
+
+1. créer la branche `Portfolio_améliorations` ;
+2. effectuer les modifications uniquement sur cette branche ;
+3. exécuter `npm ci` ;
+4. corriger les erreurs TypeScript ;
+5. exécuter `npm run build` ;
+6. vérifier les sorties dans `dist` ;
+7. exécuter les tests fonctionnels ;
+8. vérifier les migrations ;
+9. vérifier les politiques de sécurité ;
+10. documenter les résultats ;
+11. ouvrir une pull request vers `main` ;
+12. demander une revue du diff ;
+13. sauvegarder Supabase ;
+14. appliquer les migrations une fois ;
+15. vérifier `main` ;
+16. fusionner uniquement après validation.
+
+## Sauvegarde avant migration
+
+Avant chaque migration :
+
+- exportez les données de `site_settings` ;
+- exportez les politiques RLS ;
+- exportez les migrations déjà appliquées ;
+- exportez les secrets des Edge Functions ;
+- vérifiez les utilisateurs autorisés ;
+- sauvegardez les données des réalisations ;
+- sauvegardez les catégories ;
+- sauvegardez les pages ;
+- sauvegardez les sections ;
+- vérifiez que la sauvegarde peut être restaurée ;
+- notez la date, le projet Supabase et l’administrateur ayant effectué l’opération.
+
+## Restauration
+
+Si une migration échoue :
+
+- n’appliquez pas une autre migration ;
+- déterminez quelle migration a été partiellement appliquée ;
+- restaurez la sauvegarde ;
+- corrifiez le SQL ;
+- recommencez depuis le point précédent ;
+- n’appliquez une migration qu’une seule fois ;
+- vérifiez `main` avant toute nouvelle modification ;
+- conservez les journaux d’exécution ;
+- ne diffusez jamais les secrets des journaux.
+
+## Licence
+
+MIT — voir [`LICENSE`](LICENSE).

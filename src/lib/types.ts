@@ -18,6 +18,9 @@ export interface SiteSettings {
   skills_progress: string
   education_items: EducationItem[]
   achievements: Achievement[]
+  achievement_categories: AchievementCategory[]
+  custom_pages: PortfolioPage[]
+  portfolio_sections: PortfolioSectionSetting[]
   contact_email: string
   contact_phone: string
   contact_location: string
@@ -29,17 +32,9 @@ export interface SiteSettings {
   whatsapp_url: string
 }
 
-export interface EducationItem {
-  period: string
-  title: string
-  place: string
-  description: string
-}
-
-export interface Achievement {
-  year: string
-  title: string
-  description: string
-  link_label: string
-  link_url: string
-}
+export interface EducationItem { period: string; title: string; place: string; description: string }
+export interface Achievement { year: string; title: string; description: string; link_label: string; link_url: string; category?: string }
+export interface AchievementCategory { id: string; label: string }
+export interface PortfolioPageSection { id: string; title: string; content: string; visible: boolean }
+export interface PortfolioPage { id: string; slug: string; title: string; visible: boolean; sections: PortfolioPageSection[] }
+export interface PortfolioSectionSetting { id: 'hero' | 'about' | 'skills' | 'education' | 'work' | 'contact'; visible: boolean; order: number }
