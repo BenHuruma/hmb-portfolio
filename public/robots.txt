@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hmb.com/sitemap.xml
+Sitemap: https://benhuruma.github.io/hmb-portfolio/sitemap.xml

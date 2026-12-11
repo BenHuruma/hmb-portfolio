@@ -28,7 +28,7 @@ Je conçois des applications web fiables, utiles et centrées sur les besoins r�
 
 ## Portfolio
 
-Visitez **https://hmb.com** pour découvrir mes projets, certificats et expériences.
+Visitez **https://benhuruma.github.io/hmb-portfolio/** pour découvrir mes projets, certificats et expériences.
 
 ## Contact
 
