@@ -28,10 +28,10 @@ Je conçois des applications web fiables, utiles et centrées sur les besoins r�
 
 ## Portfolio
 
-Visitez **https://benhuruma.github.io/hmb-portfolio/** pour découvrir mes projets, certificats et expériences.
+Visitez **[My portfolio](https://benhuruma.github.io/hmb-portfolio/)** pour découvrir mes projets, certificats et expériences.
 
 ## Contact
 
 - Email: benjaminhuruma@gmail.com
-- LinkedIn: https://www.linkedin.com/in/benjamin-huruma-6a893539b
+- [LinkedIn](https://www.linkedin.com/in/benjamin-huruma-6a893539b)
 - GitHub: https://github.com/BenHuruma
