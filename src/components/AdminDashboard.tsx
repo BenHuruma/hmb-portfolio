@@ -782,7 +782,7 @@ export function AdminDashboard() {
             </label>
             <div className="admin__security-note" role="note">
               <i className="fa-solid fa-lock"></i>
-              <span>Dans Supabase → Edge Functions → Secrets, gardez `TURNSTILE_SECRET_KEY`, `CONTACT_RATE_LIMIT_SALT`, `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` et `CONTACT_TO_EMAIL`. Ils ne sont jamais visibles ou modifiables depuis cette interface.</span>
+              <span>Dans Supabase → Edge Functions → Secrets, configurez `TURNSTILE_SECRET_KEY`, `CONTACT_RATE_LIMIT_SALT`, `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID` et `EMAILJS_PUBLIC_KEY`. `EMAILJS_PRIVATE_KEY` est facultative. Ces valeurs ne sont jamais visibles ou modifiables depuis cette interface.</span>
             </div>
           </section>
 

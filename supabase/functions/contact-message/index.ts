@@ -66,6 +66,7 @@ async function consumePersistentRateLimit(clientAddress: string): Promise<boolea
 interface ContactSecuritySettings {
   captchaEnabled: boolean
   honeypotEnabled: boolean
+  recipientEmail: string
 }
 
 async function loadContactSecuritySettings(): Promise<ContactSecuritySettings> {
@@ -74,20 +75,27 @@ async function loadContactSecuritySettings(): Promise<ContactSecuritySettings> {
   if (!projectUrl || !serviceRoleKey) throw new Error('Supabase server credentials are not configured.')
 
   const response = await fetch(
-    `${projectUrl.replace(/\/$/, '')}/rest/v1/site_settings?select=security_captcha_enabled,security_honeypot_enabled&id=eq.1`,
+    `${projectUrl.replace(/\/$/, '')}/rest/v1/site_settings?select=security_captcha_enabled,security_honeypot_enabled,contact_email&id=eq.1`,
     {
       headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
       signal: AbortSignal.timeout(5_000),
     },
   )
   if (!response.ok) throw new Error('Unable to load contact security policy.')
-  const rows = await response.json() as Array<Partial<Record<'security_captcha_enabled' | 'security_honeypot_enabled', boolean>>>
-  if (!rows[0] || typeof rows[0].security_captcha_enabled !== 'boolean' || typeof rows[0].security_honeypot_enabled !== 'boolean') {
+  const rows = await response.json() as Array<Partial<Record<'security_captcha_enabled' | 'security_honeypot_enabled', boolean>> & { contact_email?: string }>
+  if (
+    !rows[0]
+    || typeof rows[0].security_captcha_enabled !== 'boolean'
+    || typeof rows[0].security_honeypot_enabled !== 'boolean'
+    || typeof rows[0].contact_email !== 'string'
+    || !rows[0].contact_email.trim()
+  ) {
     throw new Error('Contact security settings are missing. Apply the contact security migration.')
   }
   return {
     captchaEnabled: rows[0].security_captcha_enabled,
     honeypotEnabled: rows[0].security_honeypot_enabled,
+    recipientEmail: rows[0].contact_email.trim(),
   }
 }
 
@@ -118,7 +126,7 @@ edgeRuntime.serve(async (request: Request) => {
   if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed.' }, 405, origin)
   if (origin && !allowed.includes(origin)) return jsonResponse({ error: 'Origin not allowed.' }, 403, origin)
 
-  let payload: { name?: unknown; email?: unknown; message?: unknown; website?: unknown }
+  let payload: { name?: unknown; email?: unknown; message?: unknown; website?: unknown; captchaToken?: unknown }
   try {
     const body = await request.text()
     if (new TextEncoder().encode(body).byteLength > 16_384) {
@@ -178,54 +186,45 @@ edgeRuntime.serve(async (request: Request) => {
   if (!emailPattern.test(email) || email.length > 254) return jsonResponse({ error: 'Enter a valid email address.' }, 400, origin)
   if (!message || message.length > 5000) return jsonResponse({ error: 'Message must be between 1 and 5000 characters.' }, 400, origin)
 
-  const apiKey = edgeRuntime.env.get('RESEND_API_KEY')
-  const from = edgeRuntime.env.get('CONTACT_FROM_EMAIL')
-  const recipient = edgeRuntime.env.get('CONTACT_TO_EMAIL')
-  if (!apiKey || !from || !recipient) {
-    console.error('Contact function is missing RESEND_API_KEY, CONTACT_FROM_EMAIL, or CONTACT_TO_EMAIL.')
-    return jsonResponse({ ok: false, fallback: true, error: 'Resend is not configured. Your message will be opened in your email application.' }, 200, origin)
+  const serviceId = edgeRuntime.env.get('EMAILJS_SERVICE_ID')
+  const templateId = edgeRuntime.env.get('EMAILJS_TEMPLATE_ID')
+  const publicKey = edgeRuntime.env.get('EMAILJS_PUBLIC_KEY')
+  const privateKey = edgeRuntime.env.get('EMAILJS_PRIVATE_KEY')
+  if (!serviceId || !templateId || !publicKey) {
+    console.error('Contact function is missing required EmailJS configuration.')
+    return jsonResponse({ ok: false, fallback: true, error: 'EmailJS is not configured. Your message will be opened in your email application.' }, 200, origin)
   }
 
-  const idempotencyKey = crypto.randomUUID()
-  let lastFailure: string | null = null
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    try {
-      const emailResponse = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          'Idempotency-Key': idempotencyKey,
-        },
-        body: JSON.stringify({
-          from,
-          to: [recipient],
+  try {
+    const emailResponse = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: serviceId,
+        template_id: templateId,
+        user_id: publicKey,
+        ...(privateKey ? { accessToken: privateKey } : {}),
+        template_params: {
+          user_name: name.replace(/[\r\n]/g, ' '),
+          user_email: email,
           reply_to: email,
-          subject: `Portfolio contact — ${name.replace(/[\r\n]/g, ' ')}`,
-          text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-        }),
-        signal: AbortSignal.timeout(10_000),
-      })
+          message,
+          to_email: security.recipientEmail,
+        },
+      }),
+      signal: AbortSignal.timeout(10_000),
+    })
 
-      if (emailResponse.ok) return jsonResponse({ ok: true }, 200, origin)
+    if (emailResponse.ok) return jsonResponse({ ok: true }, 200, origin)
 
-      const providerMessage = await emailResponse.text().catch(() => '')
-      lastFailure = `Resend returned HTTP ${emailResponse.status}.`
-      console.error('Email provider rejected the contact message.', {
-        attempt,
-        status: emailResponse.status,
-        response: providerMessage.slice(0, 1000),
-      })
-    } catch (error) {
-      lastFailure = error instanceof Error ? error.message : 'Unknown provider error.'
-      console.error('Email provider request failed.', { attempt, error })
-    }
-    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 400))
+    console.error('EmailJS rejected the contact message.', { status: emailResponse.status })
+  } catch (error) {
+    console.error('EmailJS request failed.', { error })
   }
 
   return jsonResponse({
     ok: false,
     fallback: true,
-    error: `Resend failed after two attempts (${lastFailure ?? 'unknown error'}). Your message will be opened in your email application.`,
+    error: 'EmailJS could not send the message. Your message will be opened in your email application.',
   }, 200, origin)
 })
