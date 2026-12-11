@@ -4,7 +4,7 @@
 
 Goma, République démocratique du Congo
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-hmb.com-blue)](https://benhuruma.github.io/hmb-portfolio/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-benhuruma-blue)](https://benhuruma.github.io/hmb-portfolio/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Benjamin_Huruma-0A66C2)](https://www.linkedin.com/in/benjamin-huruma-6a893539b)
 [![GitHub](https://img.shields.io/badge/GitHub-BenHuruma-181717)](https://github.com/BenHuruma)
 
