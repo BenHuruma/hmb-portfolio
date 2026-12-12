@@ -14,6 +14,8 @@ Je conçois des applications web fiables, utiles et centrées sur les besoins r�
 
 ## Réalisations
 
+- Conception des Systèmes de Gestion et Applications complètes
+- Conception de Site Web
 - Validation de nœuds sur Safrochain
 - Participation au programme Cardano Catalyst
 - Contribution à l’écosystème Midnight
@@ -21,10 +23,10 @@ Je conçois des applications web fiables, utiles et centrées sur les besoins r�
 
 ## Compétences
 
-- **Développement:** React, TypeScript, JavaScript, HTML, CSS, C#, Python
+- **Développement:** React, TypeScript, JavaScript, HTML, CSS, C#, Python,...
 - **Backend & données:** API, PostgreSQL, Supabase
-- **Outils:** Git, GitHub, Linux
-- **Domaines:** Blockchain, Web3, cybersécurité
+- **Outils:** Git, GitHub, Linux,...
+- **Domaines:** Dev Fullstack, Blockchain, Web3, cybersécurité, AI,...
 
 ## Portfolio
 
@@ -34,4 +36,4 @@ Visitez **[My portfolio](https://benhuruma.github.io/hmb-portfolio/)** pour déc
 
 - Email: benjaminhuruma@gmail.com
 - [LinkedIn](https://www.linkedin.com/in/benjamin-huruma-6a893539b)
-- GitHub: https://github.com/BenHuruma
+- [GitHub](https://github.com/BenHuruma)
